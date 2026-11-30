@@ -24,7 +24,7 @@ export async function getReviewWindow(userId: string): Promise<{ days: number | 
   return { days, from: days === null ? null : addDays(todayLocal(), -days) };
 }
 
-/** Badge da aba Transações: saídas sem categoria + entradas sem fonte de renda, dentro da janela. */
+/** Tamanho da fila de classificação (Início e Mais): saídas sem categoria + entradas sem fonte de renda, dentro da janela. */
 export async function countReviewQueue(userId: string): Promise<number> {
   const { from } = await getReviewWindow(userId);
   const [outflows, inflows] = await Promise.all([

@@ -29,7 +29,7 @@ Deploy no Railway: passo a passo no `README.md`. `instrumentation.ts` valida as 
 
 ```
 app/              rotas (App Router); textos de UI em pt-BR
-  (app)/          telas autenticadas com tab bar (Hoje, Config, …); actions.ts = server actions de conexão e sync
+  (app)/          telas autenticadas com tab bar (Início, Gastos, Metas, Mais, …); actions.ts = server actions de conexão e sync
   api/            route handlers (health, cron/*)
   dev/components/ catálogo do design system com todos os estados (dados fictícios em fixtures.ts)
 components/ui/    design system: um arquivo por componente; estado de dados via ViewStatus
@@ -117,13 +117,13 @@ Direção aprovada: **B · Ledger** (Inter; tipografia como estrutura; quase sem
 
 Variante light definida em `app/globals.css`.
 
-- **Cor só com significado.** Categorias se distinguem por ícone e rótulo; barras de categoria em cinza neutro; laranja só para "acima da média". Saída normal em texto primário, entrada em verde com `+`, transferência em cinza.
+- **Cor de categoria = identidade.** Cada categoria de primeiro nível tem uma cor (`Category.color`, subcategoria herda) da paleta categórica validada em `lib/categorization/colors.ts` / `--cat-*` (8 cores + cinza; trocar em Config → Categorias). Ícone em círculo tingido (`CategoryIcon`), barras e fatias na cor da categoria, sempre com o nome ao lado. Status continua reservado: laranja + ícone de alerta só para "acima da média"; saída normal em texto primário, entrada em verde com `+`, transferência em cinza.
 - Hierarquia por peso e espaço, não por borda. Um número protagonista por tela. Telas longas em `Section` (rótulo em caixa alta + título 28px leve), 64px entre seções.
 - Números sempre `tabular-nums`.
 - Movimento 200–300ms, `cubic-bezier(0.32, 0.72, 0, 1)`, sem bounce.
 - Raio: 16px cards, 12px botões, 999px pills. Padding 20px em cards, gap 12px em listas.
 - Mobile-first em 390px; toque ≥ 44px; `safe-area-inset` respeitado. Desktop: mesma estrutura em coluna central ≤ 720px com navegação lateral.
-- Tab bar (4): **Hoje** (badge de alertas) · **Transações** (badge da fila de revisão) · **Metas** · **Projeção**. Carteira e Config pelo avatar no topo. Chat por botão flutuante.
+- Tab bar (4): **Início** (badge de alertas) · **Gastos** · **Metas** · **Mais** (Projeção, Contas, Carteira, Alertas, Classificação, Categorias, Regras, Renda e contas fixas, Config). A classificação fica fora das abas de propósito: o app classifica sozinho e o que sobrar aparece no "Para fazer" do Início. Chat por botão flutuante.
 
 ## Regras de trabalho
 

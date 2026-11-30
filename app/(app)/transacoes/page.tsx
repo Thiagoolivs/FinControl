@@ -67,7 +67,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/tra
 
   return (
     <main className={PAGE_CLASS}>
-      <PageHeader title="Transações" />
+      <PageHeader title="Gastos" />
       <ViewTabs active="extrato" month={month} currentMonth={currentMonth} scopeParam={first(params.escopo) || null} />
 
       {queueCount > 0 ? (

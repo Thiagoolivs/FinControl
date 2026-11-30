@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstInstallmentMonth, futureInstallments } from "./installments";
+import { activePurchases, firstInstallmentMonth, futureInstallments, installmentsByMonth } from "./installments";
 
 describe("firstInstallmentMonth", () => {
   it("volta os meses das parcelas já pagas", () => {
@@ -44,5 +44,36 @@ describe("futureInstallments", () => {
       "2026-10",
     );
     expect(future.map((item) => `${item.month}:${item.purchaseKey}`)).toEqual(["2026-11:a", "2026-11:b", "2026-12:b"]);
+  });
+});
+
+describe("activePurchases", () => {
+  const row = (purchaseKey: string, date: string, current: number, total: number, amountCents = -18_990) => ({ purchaseKey, date, amountCents, current, total });
+
+  it("usa a última parcela vista e calcula o que falta", () => {
+    const result = activePurchases([row("magalu", "2026-09-11", 1, 10), row("magalu", "2026-11-11", 3, 10)]);
+    expect(result).toEqual([{ purchaseKey: "magalu", current: 3, total: 10, installmentCents: 18_990, remainingCents: 132_930, lastMonth: "2027-06" }]);
+  });
+
+  it("compra quitada sai; maior saldo vem primeiro", () => {
+    const result = activePurchases([row("fim", "2026-11-01", 6, 6), row("pequena", "2026-11-01", 1, 2, -5_000), row("grande", "2026-11-01", 2, 12, -10_000)]);
+    expect(result.map((item) => [item.purchaseKey, item.remainingCents])).toEqual([
+      ["grande", 100_000],
+      ["pequena", 5_000],
+    ]);
+  });
+});
+
+describe("installmentsByMonth", () => {
+  it("soma por mês em ordem e em positivo", () => {
+    const future = [
+      { purchaseKey: "a", month: "2027-01", amountCents: -1_000, number: 3, total: 4 },
+      { purchaseKey: "b", month: "2026-12", amountCents: -2_500, number: 2, total: 3 },
+      { purchaseKey: "a", month: "2026-12", amountCents: -1_000, number: 2, total: 4 },
+    ];
+    expect(installmentsByMonth(future)).toEqual([
+      { month: "2026-12", cents: 3_500 },
+      { month: "2027-01", cents: 1_000 },
+    ]);
   });
 });

@@ -14,6 +14,7 @@ export type TransactionFilters = {
   search?: string;
   categoryId?: string; // "sem" = sem categoria
   kind?: TransactionKindFilter;
+  accountId?: string;
 };
 
 const LIST_LIMIT = 400;
@@ -36,6 +37,7 @@ export async function listTransactions(userId: string, filters: TransactionFilte
     userId,
     ...scopeWhere(filters.scope),
     date: { gte: toDbDate(from), lte: toDbDate(to) },
+    ...(filters.accountId ? { accountId: filters.accountId } : {}),
     AND: [
       await categoryFilter(userId, filters.categoryId),
       search

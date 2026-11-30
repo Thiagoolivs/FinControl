@@ -50,7 +50,16 @@ const account = z.object({
   number: z.string().nullish(),
   balance: z.number(),
   currencyCode: z.string(),
-  creditData: z.object({ availableCreditLimit: z.number().nullish(), creditLimit: z.number().nullish() }).nullish(),
+  creditData: z
+    .object({
+      availableCreditLimit: z.number().nullish(),
+      creditLimit: z.number().nullish(),
+      balanceCloseDate: z.string().nullish(),
+      balanceDueDate: z.string().nullish(),
+      minimumPayment: z.number().nullish(),
+      brand: z.string().nullish(),
+    })
+    .nullish(),
   bankData: z
     .object({
       closingBalance: z.number().nullish(),

@@ -285,6 +285,11 @@ model Account {
   currency             String      @default("BRL")
   creditLimitCents     Int?
   availableCreditCents Int?
+  // Cartão (creditData da Pluggy): fatura aberta fecha e vence nestas datas locais; mínimo e bandeira só exibidos.
+  billCloseDate        DateTime?   @db.Date
+  billDueDate          DateTime?   @db.Date
+  minimumPaymentCents  Int?
+  cardBrand            String?
   includeInTotals      Boolean     @default(true)
   createdAt            DateTime    @default(now())
   updatedAt            DateTime    @updatedAt

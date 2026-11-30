@@ -60,7 +60,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const highlight = pickHighlight(candidates, overBps === null ? null : overBps - 10_000);
   const grown = highlight?.reason === "cresceu" && highlight.growthCents !== null && highlight.growthCents > 0 ? highlight : null;
   // Erro de conexão e consentimento já aparecem como aviso no topo, com o estado de agora.
-  const unreadAlerts = alerts.filter((alert) => alert.type !== "CONEXAO_ERRO" && alert.type !== "CONSENTIMENTO_EXPIRANDO");
+  // O fechamento do mês vem primeiro: é o resumo do que você fez com o dinheiro no mês que acabou.
+  const unreadAlerts = alerts
+    .filter((alert) => alert.type !== "CONEXAO_ERRO" && alert.type !== "CONSENTIMENTO_EXPIRANDO")
+    .sort((a, b) => Number(b.type === "MES_FECHADO") - Number(a.type === "MES_FECHADO"));
 
   const balance = summarizeBalances(accounts);
   const hasCash = accounts.some((account) => account.type === "CHECKING" || account.type === "SAVINGS");

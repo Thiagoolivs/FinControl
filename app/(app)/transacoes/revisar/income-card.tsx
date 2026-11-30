@@ -9,7 +9,7 @@ import { compilePattern, type MatchType } from "@/lib/categorization/match";
 import type { IncomeGroup } from "@/lib/rules/queue";
 import type { ActionState } from "../../actions";
 import { assignStreamGroupAction, categorizeGroupAction } from "../actions";
-import { GroupTransactions, PatternFields } from "./group-card";
+import { GroupTransactions, RuleTuning } from "./group-card";
 
 type Option = { id: string; name: string };
 
@@ -136,13 +136,17 @@ export function IncomeGroupCard({
         </div>
       ) : null}
 
-      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
-        <span className="text-[15px]">Virar regra para as próximas</span>
-        <input type="checkbox" checked={createRule} onChange={(event) => setCreateRule(event.target.checked)} className="size-5 accent-[var(--accent)]" />
-      </label>
-      {createRule ? (
-        <PatternFields pattern={pattern} onPattern={setPattern} matchType={matchType} onMatchType={setMatchType} compiled={compiled} matched={matched} count={count} />
-      ) : null}
+      <RuleTuning
+        createRule={createRule}
+        onCreateRule={setCreateRule}
+        pattern={pattern}
+        onPattern={setPattern}
+        matchType={matchType}
+        onMatchType={setMatchType}
+        compiled={compiled}
+        matched={matched}
+        count={count}
+      />
 
       <GroupTransactions transactions={group.transactions} kind="in" />
 

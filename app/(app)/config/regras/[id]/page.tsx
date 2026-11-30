@@ -11,7 +11,7 @@ import { DeleteRule, RuleForm } from "../rule-form";
 export default async function EditRulePage({ params }: PageProps<"/config/regras/[id]">) {
   const user = await requireUser();
   const { id } = await params;
-  const rule = await db().rule.findFirst({ where: { id, userId: user.id } });
+  const rule = await db().rule.findFirst({ where: { id, userId: user.id, origin: { not: "PADRAO" } } });
   if (!rule) notFound();
   await prepareStreams(user.id);
   const [tree, options, sample] = await Promise.all([

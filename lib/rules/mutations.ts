@@ -120,7 +120,8 @@ export async function updateRule(userId: string, ruleId: string, input: RuleInpu
   assertPattern(input);
   const data = normalizeInput({ ...input, direction: await ruleDirection(userId, input) });
   await assertDestinations(userId, data);
-  const updated = await db().rule.updateMany({ where: { id: ruleId, userId }, data });
+  // Regra pronta do app só liga e desliga: para mudar, o usuário cria a dele (que vem antes).
+  const updated = await db().rule.updateMany({ where: { id: ruleId, userId, origin: { not: "PADRAO" } }, data });
   if (updated.count === 0) throw new RuleInputError("Regra não encontrada.");
   return applyRules(userId, "automaticas");
 }
@@ -146,9 +147,16 @@ export async function setRuleActive(userId: string, ruleId: string, active: bool
   await applyRules(userId, "automaticas");
 }
 
-/** Sobe ou desce uma posição e renumera tudo de 10 em 10, para a ordem nunca empatar. */
+/**
+ * Sobe ou desce uma posição e renumera de 10 em 10, para a ordem nunca empatar. Só entre as regras do
+ * usuário: as prontas do app ficam sempre depois delas, na ordem do catálogo.
+ */
 export async function moveRule(userId: string, ruleId: string, direction: "up" | "down"): Promise<void> {
-  const rules = await db().rule.findMany({ where: { userId }, select: { id: true }, orderBy: [{ priority: "asc" }, { createdAt: "asc" }] });
+  const rules = await db().rule.findMany({
+    where: { userId, origin: { not: "PADRAO" } },
+    select: { id: true },
+    orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
+  });
   const index = rules.findIndex((rule) => rule.id === ruleId);
   const target = direction === "up" ? index - 1 : index + 1;
   if (index < 0 || target < 0 || target >= rules.length) return;

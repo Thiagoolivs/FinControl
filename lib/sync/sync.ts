@@ -8,6 +8,7 @@ import { toConnectionStatus } from "@/lib/pluggy/normalize";
 import { applyRules } from "@/lib/rules/apply";
 import { isGeminiConfigured } from "@/lib/ai/gemini";
 import { ensureDefaultCategories } from "@/lib/rules/categories";
+import { ensureDefaultRules } from "@/lib/rules/default-rules";
 import { evaluateAlerts } from "@/lib/alerts/evaluate";
 import { refreshRecurringSeries } from "@/lib/projection/recurring";
 import { pushNewAlerts } from "@/lib/push/send";
@@ -214,6 +215,7 @@ export async function syncUser(
   if (anyOk) {
     await ensureDefaultCategories(userId);
     await ensureStreamsSetup(userId);
+    await ensureDefaultRules(userId);
     categorizadas = await applyRules(userId, "sem-categoria");
     await refreshRecurringSeries(userId);
     if (isGeminiConfigured()) {

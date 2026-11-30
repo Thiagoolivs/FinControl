@@ -97,14 +97,17 @@ export function QueueGroupCard({ group, categories }: { group: QueueGroup; categ
         <Icon name="chevron-down" size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-text-secondary" />
       </label>
 
-      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
-        <span className="text-[15px]">Virar regra para as próximas</span>
-        <input type="checkbox" checked={createRule} onChange={(event) => setCreateRule(event.target.checked)} className="size-5 accent-[var(--accent)]" />
-      </label>
-
-      {createRule ? (
-        <PatternFields pattern={pattern} onPattern={setPattern} matchType={matchType} onMatchType={setMatchType} compiled={compiled} matched={matched} count={count} />
-      ) : null}
+      <RuleTuning
+        createRule={createRule}
+        onCreateRule={setCreateRule}
+        pattern={pattern}
+        onPattern={setPattern}
+        matchType={matchType}
+        onMatchType={setMatchType}
+        compiled={compiled}
+        matched={matched}
+        count={count}
+      />
 
       <GroupTransactions transactions={group.transactions} kind="out" />
 
@@ -128,6 +131,46 @@ export function QueueGroupCard({ group, categories }: { group: QueueGroup; categ
         </p>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * "O app lembra": por padrão o grupo vira regra e só uma linha explica isso. Padrão, tipo de comparação e
+ * "não virar regra" ficam atrás de "Ajustar"; abre sozinho quando o padrão não pega o grupo todo.
+ */
+export function RuleTuning({
+  createRule,
+  onCreateRule,
+  ...fields
+}: { createRule: boolean; onCreateRule: (value: boolean) => void } & Parameters<typeof PatternFields>[0]) {
+  const needsAttention = !fields.compiled.ok || fields.matched < fields.count;
+  const [open, setOpen] = useState(needsAttention);
+  if (!open) {
+    return (
+      <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-text-secondary">
+        <span>
+          {createRule ? (
+            <>
+              O app lembra: as próximas com <span className="font-mono text-text-primary">{fields.pattern.trim()}</span> já chegam classificadas.
+            </>
+          ) : (
+            "Só desta vez: as próximas iguais voltam para cá."
+          )}
+        </span>
+        <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-accent">
+          Ajustar
+        </button>
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+        <span className="text-[15px]">Lembrar para as próximas</span>
+        <input type="checkbox" checked={createRule} onChange={(event) => onCreateRule(event.target.checked)} className="size-5 accent-[var(--accent)]" />
+      </label>
+      {createRule ? <PatternFields {...fields} /> : null}
+    </div>
   );
 }
 

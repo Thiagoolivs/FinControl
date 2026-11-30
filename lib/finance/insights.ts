@@ -88,3 +88,13 @@ export function pickHighlight(candidates: readonly HighlightCandidate[], growthT
   if (grown) return { ...grown, reason: "cresceu" };
   return { ...(withVariation[0] as Omit<Highlight, "reason">), reason: "maior" };
 }
+
+export type SpendComparison = { direction: "mais" | "menos" | "igual"; cents: number };
+
+/** Quanto se gastou a mais ou a menos que na base (mesmo ponto do mês passado, ou o mês anterior inteiro). */
+export function compareSpend(currentCents: number, previousCents: number): SpendComparison {
+  assertCents(currentCents);
+  assertCents(previousCents);
+  const diff = currentCents - previousCents;
+  return { direction: diff > 0 ? "mais" : diff < 0 ? "menos" : "igual", cents: Math.abs(diff) };
+}

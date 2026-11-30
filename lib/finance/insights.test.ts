@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type HighlightCandidate, monthInsights, pickHighlight } from "./insights";
+import { compareSpend, type HighlightCandidate, monthInsights, pickHighlight } from "./insights";
 import type { MonthFlow } from "./month-flow";
 
 const flow = (partial: Partial<MonthFlow>): MonthFlow => ({
@@ -72,5 +72,13 @@ describe("pickHighlight", () => {
   it("sem gasto, sem manchete", () => {
     expect(pickHighlight([candidate("Lazer", 0, 1_000)], 2_000)).toBeNull();
     expect(pickHighlight([], 2_000)).toBeNull();
+  });
+});
+
+describe("compareSpend", () => {
+  it("diz se gastou a mais, a menos ou igual, sempre com o valor positivo", () => {
+    expect(compareSpend(84_700, 52_900)).toEqual({ direction: "mais", cents: 31_800 });
+    expect(compareSpend(52_900, 84_700)).toEqual({ direction: "menos", cents: 31_800 });
+    expect(compareSpend(1_000, 1_000)).toEqual({ direction: "igual", cents: 0 });
   });
 });

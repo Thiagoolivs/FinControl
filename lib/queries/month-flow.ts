@@ -73,3 +73,26 @@ export async function getMonthOverview(userId: string, scope: ScopeQuery, today:
     closedMonths,
   };
 }
+
+export type MonthFlowPoint = { month: string; flow: MonthFlow; partial: boolean };
+
+/**
+ * Fluxo de vários meses de uma vez (para o gráfico mês a mês). Mês antes do primeiro dado fica de fora; o mês
+ * em que os dados começam vem marcado como `partial`, e o corrente vai só até hoje.
+ */
+export async function getMonthFlows(userId: string, scope: ScopeQuery, months: readonly string[], today: string): Promise<MonthFlowPoint[]> {
+  if (months.length === 0) return [];
+  const sorted = [...months].sort();
+  const [rows, start] = await Promise.all([
+    flowRows(userId, scope, monthRange(sorted[0] as string).from, monthRange(sorted.at(-1) as string).to),
+    dataStart(userId, scope),
+  ]);
+  if (start === null) return [];
+  return sorted
+    .filter((month) => monthRange(month).to >= start && `${month}-01` <= today)
+    .map((month) => ({
+      month,
+      flow: summarizeMonthFlow(rows.filter((row) => row.date.slice(0, 7) === month)),
+      partial: start > `${month}-01`,
+    }));
+}

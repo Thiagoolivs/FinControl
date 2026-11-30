@@ -26,13 +26,13 @@ function Badge({ count }: { count: number }) {
   );
 }
 
-/** Tab bar do celular: 4 itens fixos no rodapé, respeitando a safe area. */
+/** Tab bar do celular: itens fixos no rodapé (uma coluna por item), respeitando a safe area. */
 export function TabBar({ items, activeHref, fixed = true }: { items: NavItem[]; activeHref: string; fixed?: boolean }) {
   return (
     <nav
       aria-label="Navegação principal"
       className={cn(
-        "grid grid-cols-4 bg-bg/85 px-2 pt-1.5 backdrop-blur-xl",
+        "grid auto-cols-fr grid-flow-col bg-bg/85 px-2 pt-1.5 backdrop-blur-xl",
         fixed ? "fixed inset-x-0 bottom-0 z-30 pb-[calc(env(safe-area-inset-bottom)+4px)] lg:hidden" : "rounded-card pb-1.5",
       )}
     >
@@ -46,7 +46,7 @@ export function TabBar({ items, activeHref, fixed = true }: { items: NavItem[]; 
             aria-current={active ? "page" : undefined}
             className={cn(
               "relative flex h-[49px] flex-col items-center justify-center gap-1 text-[10px] font-medium tracking-[0.02em] no-underline transition-colors duration-200 ease-apple",
-              active ? "text-text-primary" : "text-text-secondary",
+              active ? "text-accent" : "text-text-secondary",
             )}
           >
             <Icon name={item.icon} size={24} strokeWidth={1.6} />
@@ -77,7 +77,7 @@ export function SideNav({ items, activeHref }: { items: NavItem[]; activeHref: s
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex h-11 items-center gap-3 rounded-button px-3 text-[15px] no-underline transition-colors duration-200 ease-apple",
-              active ? "bg-text-primary/8 font-semibold text-text-primary" : "text-text-secondary hover:text-text-primary",
+              active ? "bg-accent/12 font-semibold text-accent" : "text-text-secondary hover:text-text-primary",
             )}
           >
             <Icon name={item.icon} size={20} strokeWidth={1.6} />

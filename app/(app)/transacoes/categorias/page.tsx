@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Icon, isIconName } from "@/components/ui/icon";
+import { CategoryIcon, categoryFill } from "@/components/ui/category-icon";
 import { Money } from "@/components/ui/money";
 import { MoneyWaffle } from "@/components/ui/money-waffle";
 import { SpendCard } from "@/components/ui/spend-card";
@@ -66,7 +66,7 @@ export default async function SpendByCategoryPage({ searchParams }: PageProps<"/
 
   return (
     <main className={PAGE_CLASS}>
-      <PageHeader title="Transações" />
+      <PageHeader title="Gastos" />
       <ViewTabs active="categorias" month={month} currentMonth={currentMonth} scopeParam={scopeParam} />
       <MonthNav month={month} currentMonth={currentMonth} hrefFor={monthHref} />
       <ScopeFilter value={scopeValue} />
@@ -129,7 +129,7 @@ export default async function SpendByCategoryPage({ searchParams }: PageProps<"/
                   <li key={row.id} className="flex flex-col gap-1.5">
                     <Link href={areaHref(row.id)} className="flex min-h-11 flex-col gap-1.5 text-text-primary no-underline">
                       <span className="flex items-center gap-3">
-                        <Icon name={isIconName(row.icon) ? row.icon : "dots"} size={18} className={isOver ? "shrink-0 text-warning" : "shrink-0 text-text-secondary"} />
+                        <CategoryIcon icon={row.icon} color={row.color} size={32} />
                         <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
                           <span className="text-[16px] font-medium">{row.name}</span>
                           <span className="text-[13px] text-text-secondary">{formatBps(share)}</span>
@@ -139,12 +139,12 @@ export default async function SpendByCategoryPage({ searchParams }: PageProps<"/
                         </span>
                         <Money cents={row.cents} className="shrink-0 text-[16px] font-[450]" />
                       </span>
-                      <span aria-hidden="true" className="ml-[30px] h-1.5 rounded-full bg-text-primary/8">
-                        <span className={`block h-full rounded-full ${isOver ? "bg-warning" : "bg-text-primary/40"}`} style={{ width: `${Math.max(1, share / 100)}%` }} />
+                      <span aria-hidden="true" className="ml-11 h-1.5 rounded-full bg-text-primary/8">
+                        <span className={`block h-full rounded-full ${categoryFill(row.color)}`} style={{ width: `${Math.max(1, share / 100)}%` }} />
                       </span>
                     </Link>
                     {row.children.length > 0 ? (
-                      <ul className="m-0 flex list-none flex-col p-0 pl-[30px]">
+                      <ul className="m-0 flex list-none flex-col p-0 pl-11">
                         {row.children.map((child) => (
                           <li key={`${row.id}:${child.id}:${child.name}`}>
                             <Link href={areaHref(child.id)} className="flex min-h-11 items-center gap-3 text-text-primary no-underline">

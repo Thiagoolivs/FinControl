@@ -5,7 +5,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth/dal";
 import { isIconName } from "@/components/ui/icon";
 import { describeRuleError } from "@/lib/rules/action-error";
-import { createCategory, deleteCategory, renameCategory } from "@/lib/rules/mutations";
+import { isCategoryColor } from "@/lib/categorization/colors";
+import { createCategory, deleteCategory, renameCategory, setCategoryColor } from "@/lib/rules/mutations";
 import type { ActionState } from "../../actions";
 
 const createInput = z.object({
@@ -34,6 +35,18 @@ export async function renameCategoryAction(input: { id: string; name: string }):
     await renameCategory(user.id, input.id, input.name.slice(0, 60));
     revalidatePath("/", "layout");
     return { notice: "Renomeada." };
+  } catch (error) {
+    return { error: describeRuleError(error) };
+  }
+}
+
+export async function setCategoryColorAction(input: { id: string; color: string }): Promise<ActionState> {
+  const user = await requireUser();
+  if (!isCategoryColor(input.color)) return { error: "Cor inválida." };
+  try {
+    await setCategoryColor(user.id, input.id, input.color);
+    revalidatePath("/", "layout");
+    return { notice: "Cor salva." };
   } catch (error) {
     return { error: describeRuleError(error) };
   }

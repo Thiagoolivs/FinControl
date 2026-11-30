@@ -4,26 +4,26 @@ import { usePathname } from "next/navigation";
 import { type NavItem, SideNav, TabBar } from "@/components/ui/navigation";
 
 const ITEMS: NavItem[] = [
-  { href: "/", label: "Hoje", icon: "home" },
-  { href: "/transacoes", label: "Transações", icon: "list" },
+  { href: "/", label: "Início", icon: "home" },
+  { href: "/transacoes", label: "Gastos", icon: "pie" },
   { href: "/metas", label: "Metas", icon: "target" },
-  { href: "/projecao", label: "Projeção", icon: "chart" },
+  { href: "/mais", label: "Mais", icon: "grid" },
 ];
 
+/** Telas que moram em "Mais" (inclusive a classificação, que fica fora das abas de propósito). */
+const UNDER_MORE = ["/mais", "/projecao", "/contas", "/carteira", "/alertas", "/config", "/transacoes/revisar"];
+
 function activeHref(pathname: string): string {
+  if (UNDER_MORE.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return "/mais";
   return ITEMS.find((item) => (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)))?.href ?? "";
 }
 
 type Counts = { reviewCount: number; alertCount: number };
 
-/** Badge da Hoje = alertas não lidos; da Transações = tamanho da fila de revisão. */
-function withBadges({ reviewCount, alertCount }: Counts): NavItem[] {
+/** Badge do Início = alertas não lidos. A fila de classificação aparece no "Para fazer" do Início e em Mais. */
+function withBadges({ alertCount }: Counts): NavItem[] {
   return ITEMS.map((item) =>
-    item.href === "/transacoes" && reviewCount > 0
-      ? { ...item, badge: reviewCount, badgeLabel: `${reviewCount} para revisar` }
-      : item.href === "/" && alertCount > 0
-        ? { ...item, badge: alertCount, badgeLabel: `${alertCount} ${alertCount === 1 ? "alerta novo" : "alertas novos"}` }
-        : item,
+    item.href === "/" && alertCount > 0 ? { ...item, badge: alertCount, badgeLabel: `${alertCount} ${alertCount === 1 ? "alerta novo" : "alertas novos"}` } : item,
   );
 }
 

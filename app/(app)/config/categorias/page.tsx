@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { Icon, isIconName } from "@/components/ui/icon";
+import { CategoryIcon } from "@/components/ui/category-icon";
+import { Icon } from "@/components/ui/icon";
 import { Eyebrow } from "@/components/ui/text";
 import { requireUser } from "@/lib/auth/dal";
+import { categoryColor } from "@/lib/categorization/colors";
 import { CATEGORY_KIND_LABEL } from "@/lib/categorization/defaults";
 import { db } from "@/lib/db";
 import { ensureDefaultCategories, getCategoryTree } from "@/lib/rules/categories";
@@ -37,8 +39,8 @@ export default async function CategoriesPage() {
       <ul className="m-0 flex list-none flex-col gap-5 p-0">
         {tree.map((parent) => (
           <li key={parent.id} className="flex flex-col">
-            <div className="flex items-center gap-3">
-              <Icon name={isIconName(parent.icon) ? parent.icon : "dots"} size={18} className="shrink-0 text-text-secondary" />
+            <div className="flex items-start gap-3">
+              <CategoryIcon icon={parent.icon} color={parent.color} size={32} className="mt-1.5" />
               <div className="min-w-0 flex-1">
                 <CategoryRow
                   id={parent.id}
@@ -46,12 +48,13 @@ export default async function CategoriesPage() {
                   usage={usage([parent.id, ...parent.children.map((child) => child.id)])}
                   locked={parent.kind === "TRANSFERENCIA"}
                   nested={false}
+                  color={categoryColor(parent.color)}
                 />
               </div>
             </div>
-            <span className="pl-[30px] text-[12px] text-text-secondary">{CATEGORY_KIND_LABEL[parent.kind]}</span>
+            <span className="pl-[44px] text-[12px] text-text-secondary">{CATEGORY_KIND_LABEL[parent.kind]}</span>
             {parent.children.length > 0 ? (
-              <ul className="m-0 mt-1 flex list-none flex-col p-0 pl-[30px]">
+              <ul className="m-0 mt-1 flex list-none flex-col p-0 pl-[44px]">
                 {parent.children.map((child) => (
                   <li key={child.id}>
                     <CategoryRow id={child.id} name={child.name} usage={usage([child.id])} locked={false} nested />

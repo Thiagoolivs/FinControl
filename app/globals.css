@@ -24,6 +24,16 @@
   --cat-4: #8e8e93;
   --cat-5: #6e6e73;
   --grid: rgba(255, 255, 255, 0.08);
+  /* Cor de identidade das categorias: paleta categórica validada (CVD e contraste ≥ 3:1 no escuro). */
+  --cat-blue: #338ced;
+  --cat-orange: #e76624;
+  --cat-aqua: #00a888;
+  --cat-yellow: #d28e05;
+  --cat-magenta: #e24d8b;
+  --cat-green: #0aac23;
+  --cat-violet: #9887ef;
+  --cat-red: #eb6263;
+  --cat-neutral: #8e8e93;
 }
 
 :root[data-theme="light"] {
@@ -48,6 +58,16 @@
   --cat-4: #6c6c70;
   --cat-5: #8e8e93;
   --grid: rgba(0, 0, 0, 0.08);
+  /* No claro, laranja, verde-água, amarelo e rosa ficam abaixo de 3:1: sempre com nome visível ao lado. */
+  --cat-blue: #257de0;
+  --cat-orange: #f47230;
+  --cat-aqua: #00b894;
+  --cat-yellow: #f2a600;
+  --cat-magenta: #ee7fac;
+  --cat-green: #008a17;
+  --cat-violet: #6a4ce2;
+  --cat-red: #ec4647;
+  --cat-neutral: #8e8e93;
 }
 
 @theme inline {
@@ -71,6 +91,15 @@
   --color-cat-4: var(--cat-4);
   --color-cat-5: var(--cat-5);
   --color-grid: var(--grid);
+  --color-cat-blue: var(--cat-blue);
+  --color-cat-orange: var(--cat-orange);
+  --color-cat-aqua: var(--cat-aqua);
+  --color-cat-yellow: var(--cat-yellow);
+  --color-cat-magenta: var(--cat-magenta);
+  --color-cat-green: var(--cat-green);
+  --color-cat-violet: var(--cat-violet);
+  --color-cat-red: var(--cat-red);
+  --color-cat-neutral: var(--cat-neutral);
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --radius-card: 16px;
   --radius-button: 12px;

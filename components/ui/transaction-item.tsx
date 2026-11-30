@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CategoryIcon } from "./category-icon";
 import { EmptyState, ErrorState } from "./empty-state";
 import { type AmountKind, Money } from "./money";
 import { RowLink } from "./row-link";
@@ -16,11 +17,14 @@ export type TransactionItemData = {
   pending?: boolean;
   installment?: string;
   href?: string;
+  /** Ícone e cor da categoria (ou de transferência/entrada); sem ele, a linha fica só com texto. */
+  icon?: { name: string; color: string };
 };
 
 export function TransactionItem({ item }: { item: TransactionItemData }) {
   return (
-    <RowLink href={item.href} className="min-h-14 py-1.5 font-[450]">
+    <RowLink href={item.href} className="min-h-14 gap-3 py-1.5 font-[450]">
+      {item.icon ? <CategoryIcon icon={item.icon.name} color={item.icon.color} /> : null}
       <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-[16px]">{item.description}</span>

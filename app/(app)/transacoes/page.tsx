@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatRow } from "@/components/ui/stat-row";
 import type { ScopeFilter } from "@/components/ui/status";
 import { TransactionList } from "@/components/ui/transaction-item";
 import { requireUser } from "@/lib/auth/dal";
+import { db } from "@/lib/db";
 import { isMonth, todayLocal } from "@/lib/dates";
 import { summarizeFlows } from "@/lib/finance/flows";
 import { parseScopeParam } from "@/lib/queries/scope";
@@ -27,10 +29,12 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/tra
   const kind = (TRANSACTION_KINDS as readonly string[]).includes(kindParam) ? (kindParam as TransactionKindFilter) : undefined;
   const search = first(params.q).slice(0, 80);
   const categoryId = first(params.categoria);
+  const accountParam = first(params.conta);
 
-  const [tree, list] = await Promise.all([
+  const [tree, list, account] = await Promise.all([
     getCategoryTree(user.id),
-    listTransactions(user.id, { month, scope, search, categoryId: categoryId || undefined, kind }),
+    listTransactions(user.id, { month, scope, search, categoryId: categoryId || undefined, kind, accountId: accountParam || undefined }),
+    accountParam ? db().account.findFirst({ where: { id: accountParam, userId: user.id }, select: { name: true } }) : null,
   ]);
   const flows = summarizeFlows(
     list.rows.filter((row) => !row.isIgnored).map((row) => ({ amountCents: row.amountCents, isTransfer: isTransferRow(row) })),
@@ -69,6 +73,15 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/tra
       <MonthNav month={month} currentMonth={currentMonth} hrefFor={monthHref} />
 
       <TransactionFilters categories={categoryOptions(tree)} search={search} categoryId={categoryId} kind={kind ?? ""} scope={scopeValue} />
+
+      {account ? (
+        <p className="m-0 flex items-center justify-between gap-3 rounded-button bg-surface px-4 py-2 text-[15px]">
+          <span className="min-w-0 truncate">Só {account.name}</span>
+          <Link href={month === currentMonth ? "/transacoes" : `/transacoes?mes=${month}`} className="flex min-h-11 shrink-0 items-center text-accent no-underline">
+            Ver todas
+          </Link>
+        </p>
+      ) : null}
 
       {list.rows.length > 0 && !list.truncated ? (
         <div className="flex flex-col">

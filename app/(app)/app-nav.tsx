@@ -6,6 +6,7 @@ import { type NavItem, SideNav, TabBar } from "@/components/ui/navigation";
 const ITEMS: NavItem[] = [
   { href: "/", label: "Início", icon: "home" },
   { href: "/transacoes/categorias", label: "Gastos", icon: "pie" },
+  { href: "/credito", label: "Crédito", icon: "card" },
   { href: "/metas", label: "Metas", icon: "target" },
   { href: "/mais", label: "Mais", icon: "grid" },
 ];

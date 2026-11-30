@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CategoryDonut, type DonutSlice } from "@/components/ui/category-donut";
 import { EmptyState } from "@/components/ui/empty-state";
+import { FixedCostList, withNextLabel } from "@/components/ui/fixed-cost-list";
 import { Icon } from "@/components/ui/icon";
 import { HeroAmount, Money } from "@/components/ui/money";
 import { MoneyDestinations } from "@/components/ui/money-destinations";
@@ -14,6 +15,7 @@ import { addMonths, formatMonthLabel, isMonth, todayLocal } from "@/lib/dates";
 import { topSlices } from "@/lib/finance/breakdown";
 import { compareSpend } from "@/lib/finance/insights";
 import { getAreaSpend } from "@/lib/queries/area-spend";
+import { getFixedCosts } from "@/lib/queries/fixed";
 import { getMonthFlow, getMonthFlows } from "@/lib/queries/month-flow";
 import { parseScopeParam } from "@/lib/queries/scope";
 import { getMonthCategoryBreakdown } from "@/lib/queries/transactions";
@@ -27,6 +29,7 @@ const first = (value: string | string[] | undefined): string => (Array.isArray(v
 /** Fatias com nome na rosca; o resto vira "Outras N". */
 const DONUT_SLICES = 6;
 const HISTORY_MONTHS = 6;
+const FIXED_PREVIEW = 5;
 const shortMonth = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
 const monthWord = (month: string) => formatMonthLabel(month).split(" ")[0] ?? "";
 
@@ -47,12 +50,13 @@ export default async function SpendSummaryPage({ searchParams }: PageProps<"/tra
   const scope = parseScopeParam(params.escopo);
   const scopeParam = first(params.escopo) || null;
   const historyMonths = Array.from({ length: HISTORY_MONTHS }, (_, index) => addMonths(month, index - HISTORY_MONTHS + 1));
-  const [breakdown, overBps, flow, spend, history] = await Promise.all([
+  const [breakdown, overBps, flow, spend, history, fixed] = await Promise.all([
     getMonthCategoryBreakdown(user.id, scope, month),
     categoryOverThresholdBps(user.id),
     getMonthFlow(user.id, scope, month),
     getAreaSpend(user.id, scope, "total", month, today),
     getMonthFlows(user.id, scope, historyMonths, today),
+    getFixedCosts(user.id, scope, today),
   ]);
 
   const withParams = (path: string, target = month) => {
@@ -66,7 +70,8 @@ export default async function SpendSummaryPage({ searchParams }: PageProps<"/tra
   const isCurrent = month === currentMonth;
   const total = breakdown.reduce((sum, row) => sum + row.cents, 0);
   const comparison = spend && spend.previousToDateCents !== null ? compareSpend(spend.totalCents, spend.previousToDateCents) : null;
-  const over = breakdown.filter((row) => overBps !== null && row.averageRatioBps !== null && row.averageRatioBps >= overBps);
+  // "Sem categoria" acima da média é fila de classificação, não hábito: fica fora do aviso.
+  const over = breakdown.filter((row) => row.id !== "sem" && overBps !== null && row.averageRatioBps !== null && row.averageRatioBps >= overBps);
   const namesOf = (kind: "ESSENCIAL" | "VARIAVEL") =>
     breakdown
       .filter((row) => row.kind === kind)
@@ -129,6 +134,26 @@ export default async function SpendSummaryPage({ searchParams }: PageProps<"/tra
                   <span>Acima da sua média: {over.map((row) => row.name).join(", ")}.</span>
                 </p>
               ) : null}
+            </Section>
+          ) : null}
+
+          {fixed.items.length > 0 ? (
+            <Section id="fixas" eyebrow="Todo mês, sem você decidir" title="Contas fixas">
+              <p className="m-0 text-[15px] leading-[22px] text-text-secondary">
+                <Money cents={fixed.summary.monthlyCents} hideZeroCents className="text-text-primary" /> por mês em {fixed.items.length}{" "}
+                {fixed.items.length === 1 ? "conta" : "contas"}.
+                {fixed.summary.freeCents !== null && fixed.summary.freeCents >= 0 ? (
+                  <>
+                    {" "}
+                    Da entrada média, sobram <Money cents={fixed.summary.freeCents} hideZeroCents className="text-text-primary" /> para o resto.
+                  </>
+                ) : null}
+              </p>
+              <FixedCostList items={fixed.items.slice(0, FIXED_PREVIEW).map(withNextLabel)} />
+              <Link href={withParams("/transacoes/fixas", currentMonth)} className="flex min-h-11 items-center gap-1 self-start text-[15px] text-accent no-underline">
+                {fixed.items.length > FIXED_PREVIEW ? `Ver todas as ${fixed.items.length}` : "Ver detalhes"}
+                <Icon name="chevron-right" size={14} />
+              </Link>
             </Section>
           ) : null}
 

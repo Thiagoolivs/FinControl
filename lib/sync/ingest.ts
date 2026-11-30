@@ -38,6 +38,10 @@ export async function upsertAccount(
     currency: wire.currencyCode,
     creditLimitCents: nullableCents(wire.creditData?.creditLimit),
     availableCreditCents: nullableCents(wire.creditData?.availableCreditLimit),
+    billCloseDate: wire.creditData?.balanceCloseDate ? toDbDate(toLocalDate(wire.creditData.balanceCloseDate)) : null,
+    billDueDate: wire.creditData?.balanceDueDate ? toDbDate(toLocalDate(wire.creditData.balanceDueDate)) : null,
+    minimumPaymentCents: nullableCents(wire.creditData?.minimumPayment),
+    cardBrand: wire.creditData?.brand?.trim() || null,
     ...extras,
   };
   const existing = await db().account.findUnique({ where: { pluggyAccountId: wire.id }, select: { id: true, userId: true } });

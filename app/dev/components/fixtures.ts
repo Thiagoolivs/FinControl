@@ -6,7 +6,9 @@ import type { ScopeFilter } from "@/components/ui/status";
 import type { TransactionItemData } from "@/components/ui/transaction-item";
 import type { CategorySpend } from "@/lib/finance/categories";
 import type { Insight } from "@/lib/finance/insights";
-import { perHundred } from "@/lib/finance/month-flow";
+import type { MonthFlow } from "@/lib/finance/month-flow";
+import type { DonutSlice } from "@/components/ui/category-donut";
+import type { MonthBar } from "@/components/ui/month-bars";
 import type { Achievement } from "@/lib/finance/month-score";
 
 type ScopeFixture = {
@@ -170,9 +172,9 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/mais", label: "Mais", icon: "grid" },
 ];
 
-// "De cada R$ 100": mês que fecha com sobra e mês em que saiu mais do que entrou.
-export const MONTH_FLOWS = {
-  sobra: perHundred({
+// Fluxo do mês: um que fecha com sobra e um em que saiu mais do que entrou.
+export const MONTH_FLOWS: Record<"sobra" | "passou", MonthFlow> = {
+  sobra: {
     incomeCents: 1_200_000,
     essentialCents: 498_000,
     lifestyleCents: 262_500,
@@ -181,8 +183,8 @@ export const MONTH_FLOWS = {
     spentCents: 801_790,
     leftoverCents: 298_210,
     overflowCents: 0,
-  }),
-  passou: perHundred({
+  },
+  passou: {
     incomeCents: 650_000,
     essentialCents: 498_000,
     lifestyleCents: 262_500,
@@ -191,8 +193,36 @@ export const MONTH_FLOWS = {
     spentCents: 760_500,
     leftoverCents: 0,
     overflowCents: 110_500,
-  }),
+  },
 };
+
+export const DONUT: DonutSlice[] = [
+  { id: "moradia", name: "Moradia", icon: "home", color: "blue", cents: 308_000, href: "#" },
+  { id: "mercado", name: "Mercado", icon: "cart", color: "green", cents: 72_090, href: "#" },
+  { id: "compras", name: "Compras", icon: "bag", color: "magenta", cents: 30_000, href: "#" },
+  { id: "fora", name: "Alimentação fora", icon: "food", color: "orange", cents: 25_910, href: "#" },
+  { id: "sem", name: "Sem categoria", icon: "dots", color: "neutral", cents: 21_105, href: "#" },
+  { id: "outros", name: "Outras 3", icon: "dots", color: "neutral", cents: 9_870 },
+];
+
+export const MONTH_BARS: MonthBar[] = [
+  ["2026-06", "jun", 1_520_000, 1_310_000],
+  ["2026-07", "jul", 1_580_000, 980_000],
+  ["2026-08", "ago", 1_592_036, 849_884],
+  ["2026-09", "set", 1_586_091, 819_765],
+  ["2026-10", "out", 1_589_900, 834_515],
+  ["2026-11", "nov", 1_580_000, 583_461],
+].map(([month, label, inCents, outCents]) => ({
+  month: String(month),
+  label: String(label),
+  fullLabel: `${String(label)} de 2026`,
+  inCents: Number(inCents),
+  outCents: Number(outCents),
+  leftoverCents: Math.max(0, Number(inCents) - Number(outCents)),
+  overflowCents: Math.max(0, Number(outCents) - Number(inCents)),
+  partial: month === "2026-11",
+  href: "#",
+}));
 
 export const INSIGHTS: Insight[] = [
   { key: "maior", tone: "neutral", parts: ["A maior parte foi para Moradia: ", { cents: 240_000 }, ", 30% do que você gastou."] },

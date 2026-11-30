@@ -22,12 +22,14 @@ import type { ScopeFilter, ViewStatus } from "@/components/ui/status";
 import { Eyebrow } from "@/components/ui/text";
 import { TransactionList } from "@/components/ui/transaction-item";
 import { InsightList } from "@/components/ui/insight-list";
-import { MoneyWaffle } from "@/components/ui/money-waffle";
+import { CategoryDonut } from "@/components/ui/category-donut";
+import { MoneyDestinations } from "@/components/ui/money-destinations";
+import { MonthBars } from "@/components/ui/month-bars";
 import { MonthSummary } from "@/components/ui/month-summary";
 import { MonthScore } from "@/components/ui/month-score";
 import { Section } from "@/components/ui/section";
 import { SpendCard } from "@/components/ui/spend-card";
-import { ACHIEVEMENTS, GOALS, INSIGHTS, MONTH_FLOWS, NAV_ITEMS, PROJECTION, PROPOSAL_ROWS, RULE_OPTIONS, SCOPES, SPEND_CURVE } from "./fixtures";
+import { ACHIEVEMENTS, DONUT, GOALS, INSIGHTS, MONTH_BARS, MONTH_FLOWS, NAV_ITEMS, PROJECTION, PROPOSAL_ROWS, RULE_OPTIONS, SCOPES, SPEND_CURVE } from "./fixtures";
 
 const ALL_STATES: readonly SegmentOption<ViewStatus>[] = [
   { value: "ready", label: "Padrão" },
@@ -153,20 +155,20 @@ export function Catalog() {
         )}
       </Showcase>
 
-      <Showcase name="Section + MoneyWaffle + InsightList" states={WAFFLE_STATES}>
-        {(state) => {
-          const flow = MONTH_FLOWS[state];
-          return flow ? (
-            <Section id={`waffle-${state}`} eyebrow="Outubro até hoje" title="Para onde foi seu dinheiro">
-              <MoneyWaffle
-                data={flow}
-                legend={{ essencial: { hint: "Moradia, Mercado, Saúde", href: "#" }, estilo: { hint: "Lazer, Delivery", href: "#" }, sem: { hint: "toque para dizer o que foi", href: "#" } }}
-              />
-              <InsightList insights={INSIGHTS} />
-            </Section>
-          ) : null;
-        }}
+      <Showcase name="MoneyDestinations + InsightList" states={WAFFLE_STATES}>
+        {(state) => (
+          <Section id={`destinos-${state}`} eyebrow="Outubro até hoje" title="O que você fez com o dinheiro">
+            <MoneyDestinations flow={MONTH_FLOWS[state]} hints={{ essencial: "Moradia, Mercado, Saúde", estilo: "Lazer, Delivery" }} links={{ sem: "#", investido: "#" }} />
+            <InsightList insights={INSIGHTS} />
+          </Section>
+        )}
       </Showcase>
+
+      <Showcase name="CategoryDonut">
+        {() => <CategoryDonut slices={DONUT} totalCents={DONUT.reduce((sum, slice) => sum + slice.cents, 0)} totalLabel="Total" />}
+      </Showcase>
+
+      <Showcase name="MonthBars">{() => <MonthBars bars={MONTH_BARS} activeMonth="2026-11" />}</Showcase>
 
       <Showcase name="SpendCard" states={SPEND_STATES}>
         {(state) => (

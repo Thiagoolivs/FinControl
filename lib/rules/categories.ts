@@ -18,12 +18,12 @@ export async function ensureDefaultCategories(userId: string): Promise<boolean> 
     if ((await tx.category.count({ where: { userId, kind: { not: "TRANSFERENCIA" } } })) > 0) return false;
     for (const category of DEFAULT_CATEGORIES) {
       const parent = await tx.category.create({
-        data: { userId, name: category.name, icon: category.icon, color: "neutral", kind: category.kind },
+        data: { userId, name: category.name, icon: category.icon, color: category.color, kind: category.kind },
         select: { id: true },
       });
       if (category.children?.length) {
         await tx.category.createMany({
-          data: category.children.map((name) => ({ userId, parentId: parent.id, name, icon: category.icon, color: "neutral", kind: category.kind })),
+          data: category.children.map((name) => ({ userId, parentId: parent.id, name, icon: category.icon, color: category.color, kind: category.kind })),
         });
       }
     }
@@ -38,7 +38,7 @@ export async function ensureDefaultCategories(userId: string): Promise<boolean> 
 export async function getCategoryTree(userId: string) {
   const categories = await db().category.findMany({
     where: { userId },
-    select: { id: true, name: true, icon: true, kind: true, parentId: true },
+    select: { id: true, name: true, icon: true, color: true, kind: true, parentId: true },
     orderBy: [{ name: "asc" }],
   });
   const parents = categories.filter((category) => category.parentId === null);

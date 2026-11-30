@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { categoryFill } from "@/components/ui/category-icon";
+import { CATEGORY_COLOR_LABEL, CATEGORY_COLORS, type CategoryColor } from "@/lib/categorization/colors";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { ActionState } from "../../actions";
-import { createCategoryAction, deleteCategoryAction, renameCategoryAction } from "./actions";
+import { createCategoryAction, deleteCategoryAction, renameCategoryAction, setCategoryColorAction } from "./actions";
 
 const inputClass =
   "h-11 min-w-0 flex-1 rounded-button bg-surface-elevated px-3 text-[16px] text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -16,19 +18,45 @@ function Feedback({ state }: { state: ActionState }) {
   return null;
 }
 
-/** Linha de categoria: renomear e apagar no lugar. */
+/** Nove bolinhas (as oito cores da paleta + cinza); a escolhida ganha um anel. */
+function ColorPicker({ value, onPick, disabled }: { value: CategoryColor; onPick: (color: CategoryColor) => void; disabled: boolean }) {
+  return (
+    <div role="radiogroup" aria-label="Cor da categoria" className="flex flex-wrap gap-1">
+      {[...CATEGORY_COLORS, "neutral" as const].map((color) => (
+        <button
+          key={color}
+          type="button"
+          role="radio"
+          aria-checked={value === color}
+          aria-label={CATEGORY_COLOR_LABEL[color]}
+          disabled={disabled}
+          onClick={() => onPick(color)}
+          className="flex size-11 items-center justify-center rounded-full"
+        >
+          <span
+            className={`block size-7 rounded-full ${categoryFill(color)} ${value === color ? "ring-2 ring-text-primary ring-offset-2 ring-offset-bg" : ""}`}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Linha de categoria: renomear, trocar a cor (só a mãe) e apagar no lugar. */
 export function CategoryRow({
   id,
   name,
   usage,
   locked,
   nested,
+  color,
 }: {
   id: string;
   name: string;
   usage: { transactions: number; rules: number };
   locked: boolean;
   nested: boolean;
+  color?: CategoryColor;
 }) {
   const [mode, setMode] = useState<"view" | "actions" | "rename" | "delete">("view");
   const [value, setValue] = useState(name);
@@ -81,6 +109,13 @@ export function CategoryRow({
           <button type="button" onClick={() => setMode("delete")} className="min-h-11 px-1 text-[16px] font-medium text-negative">
             Apagar
           </button>
+        </div>
+      ) : null}
+      {mode === "actions" && !nested && color ? (
+        <div className="flex flex-col gap-1 pb-1">
+          <span className="text-[13px] text-text-secondary">Cor (as subcategorias usam a mesma)</span>
+          <ColorPicker value={color} disabled={pending} onPick={(picked) => startTransition(async () => setState(await setCategoryColorAction({ id, color: picked })))} />
+          <Feedback state={state} />
         </div>
       ) : null}
       {mode === "delete" ? (

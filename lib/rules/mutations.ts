@@ -1,5 +1,6 @@
 import "server-only";
 import type { CategoryKind, MatchType, RuleDirection, RuleOrigin, Scope } from "@/generated/prisma/enums";
+import type { CategoryColor } from "@/lib/categorization/colors";
 import { compilePattern } from "@/lib/categorization/match";
 import { ruleDestinationError } from "@/lib/categorization/rule-draft";
 import { db } from "@/lib/db";
@@ -290,22 +291,24 @@ export async function setTransactionIgnored(userId: string, transactionId: strin
 
 export async function createCategory(
   userId: string,
-  input: { name: string; parentId: string | null; kind: CategoryKind; icon: string },
+  input: { name: string; parentId: string | null; kind: CategoryKind; icon: string; color?: CategoryColor },
 ): Promise<string> {
   const name = input.name.trim();
   if (!name) throw new RuleInputError("Dê um nome à categoria.");
   let kind = input.kind;
   let icon = input.icon;
+  let color: string = input.color ?? "neutral";
   if (input.parentId) {
-    const parent = await db().category.findFirst({ where: { id: input.parentId, userId }, select: { parentId: true, kind: true, icon: true } });
+    const parent = await db().category.findFirst({ where: { id: input.parentId, userId }, select: { parentId: true, kind: true, icon: true, color: true } });
     if (!parent) throw new RuleInputError("Categoria mãe não encontrada.");
     if (parent.parentId) throw new RuleInputError("No máximo duas camadas: escolha uma categoria de primeiro nível como mãe.");
     kind = parent.kind;
     icon = parent.icon;
+    color = parent.color;
   }
   const duplicate = await db().category.findFirst({ where: { userId, parentId: input.parentId, name: { equals: name, mode: "insensitive" } } });
   if (duplicate) throw new RuleInputError("Já existe uma categoria com esse nome aqui.");
-  const created = await db().category.create({ data: { userId, parentId: input.parentId, name, kind, icon, color: "neutral" }, select: { id: true } });
+  const created = await db().category.create({ data: { userId, parentId: input.parentId, name, kind, icon, color }, select: { id: true } });
   return created.id;
 }
 
@@ -319,6 +322,14 @@ export async function renameCategory(userId: string, categoryId: string, name: s
   });
   if (duplicate) throw new RuleInputError("Já existe uma categoria com esse nome aqui.");
   await db().category.update({ where: { id: categoryId, userId }, data: { name: trimmed } });
+}
+
+/** Troca a cor de uma categoria de primeiro nível; as subcategorias acompanham. */
+export async function setCategoryColor(userId: string, categoryId: string, color: CategoryColor): Promise<void> {
+  const category = await db().category.findFirst({ where: { id: categoryId, userId }, select: { parentId: true } });
+  if (!category) throw new RuleInputError("Categoria não encontrada.");
+  if (category.parentId) throw new RuleInputError("A cor é da categoria mãe: as subcategorias usam a mesma.");
+  await db().category.updateMany({ where: { userId, OR: [{ id: categoryId }, { parentId: categoryId }] }, data: { color } });
 }
 
 /** Apaga a categoria (e as subcategorias). Transações voltam para a fila; regras que apontavam para ela somem. */

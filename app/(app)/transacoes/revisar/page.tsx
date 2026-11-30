@@ -59,11 +59,11 @@ export default async function ReviewPage({ searchParams }: PageProps<"/transacoe
       <main className={PAGE_CLASS}>
         <BackLink />
         <header className="flex flex-col gap-2">
-          <Eyebrow as="p">Fila de revisão</Eyebrow>
+          <Eyebrow as="p">Classificação</Eyebrow>
           <h1 className="m-0 text-[34px] font-light leading-10 tracking-[-0.03em]">{plural(incomeTotal, "entrada", "entradas")} sem fonte</h1>
           <p className="m-0 text-[15px] leading-[21px] text-text-secondary">
-            Diga de onde veio cada grupo. Renda (salário, freela, negócio) separa imposto e custo na hora. Reembolso, rendimento,
-            presente ou venda é outra entrada. Devolução de compra é estorno: abate o gasto da área.
+            Diga de onde veio cada grupo: renda (salário, cliente, freela) vai para a fonte de renda; reembolso, rendimento,
+            presente ou venda é outra entrada; devolução de compra é estorno e abate o gasto da categoria.
           </p>
         </header>
         {windowSection}
@@ -97,7 +97,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/transacoe
       <BackLink />
 
       <header className="flex flex-col gap-2">
-        <Eyebrow as="p">Fila de revisão</Eyebrow>
+        <Eyebrow as="p">Classificação</Eyebrow>
         <h1 className="m-0 text-[34px] font-light leading-10 tracking-[-0.03em]">
           {total === 0 ? "Tudo categorizado" : `${plural(total, "saída", "saídas")} sem categoria`}
         </h1>
@@ -109,7 +109,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/transacoe
                     ? `Faltam ${plural(unsuggested.length, "grupo", "grupos")} (${plural(transactionsIn(unsuggested), "transação", "transações")}) sem sugestão.`
                     : "Não falta nenhum grupo."
                 }`
-              : "Agrupadas por loja. Ao criar a regra, as próximas com o mesmo padrão já chegam categorizadas."}
+              : "O app já classifica sozinho o que reconhece. Estas ele ainda não sabe: escolha uma vez e ele lembra."}
           </p>
         ) : null}
       </header>
@@ -127,7 +127,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/transacoe
       ) : null}
       {total > 0 && !ai ? (
         <p className="m-0 text-[13px] leading-[18px] text-text-secondary">
-          Com <code>GEMINI_API_KEY</code> e <code>GEMINI_MODEL</code> nas variáveis do Railway, a IA sugere categoria e padrão para cada grupo.
+          A IA de sugestões não está ligada neste servidor. Sem ela, você escolhe a categoria e o app lembra para as próximas.
         </p>
       ) : null}
 
@@ -180,9 +180,9 @@ export default async function ReviewPage({ searchParams }: PageProps<"/transacoe
 
 function BackLink() {
   return (
-    <Link href="/transacoes" className="-ml-1 flex min-h-11 items-center gap-1 self-start text-[15px] text-accent no-underline">
+    <Link href="/mais" className="-ml-1 flex min-h-11 items-center gap-1 self-start text-[15px] text-accent no-underline">
       <Icon name="chevron-right" size={16} className="rotate-180" />
-      Transações
+      Mais
     </Link>
   );
 }

@@ -21,11 +21,12 @@ import { getMonthOverview } from "@/lib/queries/month-flow";
 import { getAccounts, getConnections } from "@/lib/queries/overview";
 import { parseScopeParam } from "@/lib/queries/scope";
 import { getMonthCategoryBreakdown } from "@/lib/queries/transactions";
-import { countReviewQueue } from "@/lib/rules/queue";
+import { countAcceptableSuggestions, countReviewQueue } from "@/lib/rules/queue";
 import { categoryOverThresholdBps, connectionAlertRules } from "@/lib/sync/alerts";
 import { getDuplicateConnections } from "@/lib/sync/connections";
 import { manualRefreshAvailableAt } from "@/lib/sync/sync";
 import { AlertList } from "./alertas/alert-list";
+import { AcceptAllButton } from "./transacoes/revisar/accept-all";
 import { connectionIssues } from "./connection-health";
 import { PAGE_CLASS, PageHeader } from "./page-header";
 import { RefreshButton } from "./refresh-button";
@@ -41,7 +42,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const today = todayLocal();
   const month = today.slice(0, 7);
 
-  const [connections, accounts, refreshAt, rules, alerts, overview, breakdown, overBps, reviewCount, candidates, duplicates] = await Promise.all([
+  const [connections, accounts, refreshAt, rules, alerts, overview, breakdown, overBps, reviewCount, candidates, duplicates, suggestions] = await Promise.all([
     getConnections(user.id),
     getAccounts(user.id, query),
     manualRefreshAvailableAt(user.id),
@@ -53,6 +54,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
     countReviewQueue(user.id),
     getHighlightCandidates(user.id, query, today),
     getDuplicateConnections(user.id),
+    countAcceptableSuggestions(user.id),
   ]);
   // O gasto de estilo de vida que mais cresceu além do limite "acima da média" do usuário vira uma frase em R$.
   const highlight = pickHighlight(candidates, overBps === null ? null : overBps - 10_000);
@@ -229,6 +231,15 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
                 >
                   Classificar
                 </Link>
+              </div>
+            ) : null}
+            {reviewCount > 0 && suggestions.groups > 0 ? (
+              <div className="flex flex-col gap-2">
+                <p className="m-0 flex items-center gap-1.5 text-[13px] text-accent">
+                  <Icon name="sparkle" size={14} />
+                  A IA já sugeriu a categoria de {suggestions.transactions} {suggestions.transactions === 1 ? "transação" : "transações"}.
+                </p>
+                <AcceptAllButton groups={suggestions.groups} transactions={suggestions.transactions} />
               </div>
             ) : null}
             {unreadAlerts.length > 0 ? (

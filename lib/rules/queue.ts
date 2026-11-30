@@ -138,3 +138,13 @@ export async function getReviewQueue(userId: string): Promise<QueueGroup[]> {
     })
     .sort((a, b) => b.transactions.length - a.transactions.length || b.totalCents - a.totalCents);
 }
+
+/** Sugestões da IA prontas para "Aceitar todas" (com categoria) e quantas transações elas classificam. */
+export async function countAcceptableSuggestions(userId: string): Promise<{ groups: number; transactions: number }> {
+  const suggestions = await db().ruleSuggestion.findMany({
+    where: { userId, status: "PENDENTE", categoryId: { not: null } },
+    select: { _count: { select: { transactions: { where: { categoryId: null, transferPeerId: null, isIgnored: false } } } } },
+  });
+  const open = suggestions.filter((suggestion) => suggestion._count.transactions > 0);
+  return { groups: open.length, transactions: open.reduce((sum, suggestion) => sum + suggestion._count.transactions, 0) };
+}

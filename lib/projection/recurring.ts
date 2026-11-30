@@ -104,3 +104,14 @@ export async function refreshRecurringSeries(userId: string, today: string = tod
   }
   return detected.filter((series) => series.active).length;
 }
+
+/** "Não é conta fixa": a decisão fica na série (a detecção não sobrescreve) e as transações se soltam dela. */
+export async function dismissSeries(userId: string, seriesId: string): Promise<boolean> {
+  const updated = await db().recurringSeries.updateMany({ where: { id: seriesId, userId }, data: { userStatus: "ENCERRADA", status: "ENCERRADA" } });
+  if (updated.count === 0) return false;
+  await db().$transaction([
+    db().transaction.updateMany({ where: { userId, recurringSeriesId: seriesId }, data: { recurringSeriesId: null, isRecurring: false } }),
+    db().auditLog.create({ data: { userId, action: "recurring.dismiss", entity: "RecurringSeries", entityId: seriesId, after: { userStatus: "ENCERRADA" }, origin: "USER" } }),
+  ]);
+  return true;
+}

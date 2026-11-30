@@ -8,6 +8,8 @@ export type AlertSpec = {
   label: string;
   description: string;
   severity: Severity;
+  /** Push ligado de início; sem isso, só severidade alta. */
+  push?: boolean;
   params: ParamSpec[];
   /** Tela que o alerta abre (na central e no clique da notificação). */
   href: (payload: Record<string, unknown>) => string;
@@ -15,7 +17,7 @@ export type AlertSpec = {
 
 const id = (payload: Record<string, unknown>, key: string) => (typeof payload[key] === "string" ? (payload[key] as string) : null);
 
-// Valores iniciais: tudo editável em Config → Alertas. Push liga sozinho só para severidade alta.
+// Valores iniciais: tudo editável em Config → Alertas. Push liga sozinho para severidade alta (e quem tem `push`).
 export const ALERT_CATALOG: Record<AlertType, AlertSpec> = {
   GASTO_UNICO_ALTO: {
     label: "Gasto único alto",
@@ -36,14 +38,14 @@ export const ALERT_CATALOG: Record<AlertType, AlertSpec> = {
     description: "Uma despesa recorrente que não aparecia antes.",
     severity: "BAIXA",
     params: [],
-    href: () => "/projecao",
+    href: () => "/transacoes/fixas",
   },
   FATURA_ACIMA_PREVISTO: {
     label: "Fatura acima do previsto",
     description: "As compras do mês no cartão passam da média dos últimos 3 meses.",
     severity: "MEDIA",
     params: [{ key: "limiteBps", label: "Acima de (% da média)", kind: "bps", initial: 12_000, min: 10_000, max: 100_000 }],
-    href: () => "/transacoes",
+    href: () => "/credito",
   },
   META_ATRASADA: {
     label: "Meta atrasada",
@@ -89,6 +91,14 @@ export const ALERT_CATALOG: Record<AlertType, AlertSpec> = {
     severity: "MEDIA",
     params: [{ key: "diasAntes", label: "Avisar com (dias)", kind: "days", initial: 3, min: 0, max: 15 }],
     href: () => "/config/receitas",
+  },
+  MES_FECHADO: {
+    label: "Fechamento do mês",
+    description: "No começo de cada mês: quanto entrou, saiu e sobrou no mês que fechou, o maior gasto e a comparação com o anterior.",
+    severity: "MEDIA",
+    push: true,
+    params: [],
+    href: (payload) => (typeof payload.month === "string" ? `/transacoes/categorias?mes=${payload.month}` : "/transacoes/categorias"),
   },
 };
 

@@ -25,6 +25,7 @@ import { InsightList } from "@/components/ui/insight-list";
 import { CategoryDonut } from "@/components/ui/category-donut";
 import { MoneyDestinations } from "@/components/ui/money-destinations";
 import { MonthBars } from "@/components/ui/month-bars";
+import { FixedCostList } from "@/components/ui/fixed-cost-list";
 import { MonthSummary } from "@/components/ui/month-summary";
 import { MonthScore } from "@/components/ui/month-score";
 import { Section } from "@/components/ui/section";
@@ -166,6 +167,18 @@ export function Catalog() {
 
       <Showcase name="CategoryDonut">
         {() => <CategoryDonut slices={DONUT} totalCents={DONUT.reduce((sum, slice) => sum + slice.cents, 0)} totalLabel="Total" />}
+      </Showcase>
+
+      <Showcase name="FixedCostList">
+        {() => (
+          <FixedCostList
+            items={[
+              { id: "f1", name: "ALUGUEL APTO 42", scope: "PF", icon: "home", color: "blue", category: "Moradia › Aluguel", amountCents: 240_000, intervalDays: 30, monthlyCents: 240_000, nextLabel: "05/12", isNew: false },
+              { id: "f2", name: "NETFLIX.COM", scope: "PF", icon: "repeat", color: "violet", category: "Assinaturas", amountCents: 5_590, intervalDays: 30, monthlyCents: 5_590, nextLabel: "04/12", isNew: true },
+              { id: "f3", name: "DIARISTA", scope: "PF", icon: "home", color: "blue", category: "Moradia", amountCents: 18_000, intervalDays: 7, monthlyCents: 78_000, nextLabel: "03/12", isNew: false },
+            ]}
+          />
+        )}
       </Showcase>
 
       <Showcase name="MonthBars">{() => <MonthBars bars={MONTH_BARS} activeMonth="2026-11" />}</Showcase>

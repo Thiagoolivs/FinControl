@@ -9,6 +9,7 @@ import { describeRuleError } from "@/lib/rules/action-error";
 import { acceptAllSuggestions, categorizeGroup, ignoreSuggestion, setTransactionCategory, setTransactionIgnored } from "@/lib/rules/mutations";
 import { suggestWithAi } from "@/lib/rules/suggest";
 import { assignStreamToGroup, createStream, setTransactionStream } from "@/lib/streams/mutations";
+import { dismissSeries } from "@/lib/projection/recurring";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import type { ActionState } from "../actions";
 
@@ -165,4 +166,13 @@ export async function setReviewWindowAction(days: z.input<typeof reviewWindowInp
   await db().user.update({ where: { id: user.id }, data: { reviewWindowDays: parsed.data } });
   revalidatePath("/", "layout");
   return { notice: parsed.data === null ? "A fila mostra todo o histórico." : `A fila mostra os últimos ${parsed.data} dias.` };
+}
+
+export async function dismissFixedCostAction(seriesId: string): Promise<ActionState> {
+  const user = await requireUser();
+  if (typeof seriesId !== "string" || !seriesId) return { error: "Conta não encontrada." };
+  const done = await dismissSeries(user.id, seriesId);
+  if (!done) return { error: "Conta não encontrada." };
+  revalidatePath("/", "layout");
+  return { notice: "Tirada das contas fixas." };
 }

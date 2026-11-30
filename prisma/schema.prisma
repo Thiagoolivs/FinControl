@@ -137,6 +137,7 @@ enum AlertType {
   SALDO_PROJETADO_NEGATIVO
   LIMITE_FATURAMENTO_MEI
   OBRIGACAO_VENCENDO
+  MES_FECHADO
 }
 
 enum Severity {
@@ -636,7 +637,7 @@ model Alert {
   id          String    @id @default(cuid())
   userId      String
   alertRuleId String?
-  scope       Scope
+  scope       Scope? // null = PF e PJ juntos (ex.: fechamento do mês)
   type        AlertType
   severity    Severity
   title       String

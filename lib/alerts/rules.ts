@@ -11,7 +11,7 @@ export async function ensureAlertRules(userId: string): Promise<void> {
   await db().alertRule.createMany({
     data: missing.map((type) => {
       const spec = ALERT_CATALOG[type];
-      return { userId, type, severity: spec.severity, push: spec.severity === "ALTA", params: readParams(type, {}) };
+      return { userId, type, severity: spec.severity, push: spec.push ?? spec.severity === "ALTA", params: readParams(type, {}) };
     }),
   });
 }

@@ -3,21 +3,25 @@ import type { AlertType, Scope, Severity } from "@/generated/prisma/enums";
 import { addDays, addMonths, daysBetween, formatDayLabel, formatMonthLabel, fromDbDate, monthsBetween, todayLocal, toDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { exceedsAverage, meiLimitStage } from "@/lib/finance/alerts";
+import { monthClosingText } from "@/lib/finance/fixed-costs";
 import { formatCents } from "@/lib/finance/money";
 import { nextDueDate } from "@/lib/finance/obligations";
 import { formatBps } from "@/lib/finance/share";
 import { getGoals } from "@/lib/goals/queries";
 import { getProjection } from "@/lib/projection/build";
+import { dataStart, getMonthFlow } from "@/lib/queries/month-flow";
 import { getMonthCategoryBreakdown } from "@/lib/queries/transactions";
 import { type ActiveRule, activeAlertRules } from "./rules";
 
 const RECENT_DAYS = 7;
+/** O fechamento do mês anterior só é gerado nos primeiros dias (ligar o alerta depois não traz meses velhos). */
+const CLOSING_WINDOW_DAYS = 7;
 const SCOPES: Scope[] = ["PF", "PJ"];
 
 type NewAlert = {
   userId: string;
   alertRuleId: string;
-  scope: Scope;
+  scope: Scope | null;
   type: AlertType;
   severity: Severity;
   title: string;
@@ -57,6 +61,7 @@ export async function evaluateAlerts(userId: string, since: Date): Promise<numbe
   add("SALDO_PROJETADO_NEGATIVO", negativeProjection);
   add("LIMITE_FATURAMENTO_MEI", meiLimit);
   add("OBRIGACAO_VENCENDO", obligationDue);
+  add("MES_FECHADO", monthClosed);
 
   const alerts = (await Promise.all(checks)).flat();
   if (alerts.length === 0) return 0;
@@ -227,6 +232,35 @@ async function obligationDue(rule: ActiveRule, { userId, today }: Context, make:
       }),
     ];
   });
+}
+
+/**
+ * Fechamento do mês: nos primeiros dias do mês, o resumo do mês anterior (PF e PJ juntos, transferências entre
+ * elas se anulam). Só se os dados cobrem o mês inteiro; um por mês.
+ */
+async function monthClosed(_rule: ActiveRule, { userId, today, month }: Context, make: Maker): Promise<NewAlert[]> {
+  if (Number(today.slice(8, 10)) > CLOSING_WINDOW_DAYS) return [];
+  const closed = addMonths(month, -1);
+  const before = addMonths(month, -2);
+  const all = { consolidated: true } as const;
+  const [start, flow, previous, breakdown] = await Promise.all([
+    dataStart(userId, all),
+    getMonthFlow(userId, all, closed),
+    getMonthFlow(userId, all, before),
+    getMonthCategoryBreakdown(userId, all, closed),
+  ]);
+  if (start === null || start > `${closed}-01`) return [];
+  if (flow.incomeCents === 0 && flow.spentCents === 0 && flow.investedCents === 0) return [];
+  const top = breakdown.find((row) => row.id !== "sem") ?? null;
+  const monthWord = (key: string) => formatMonthLabel(key).split(" ")[0] ?? key;
+  const text = monthClosingText({
+    monthName: monthWord(closed),
+    previousName: monthWord(before),
+    flow,
+    previousSpentCents: start <= `${before}-01` ? previous.spentCents : null,
+    top: top ? { name: top.name, cents: top.cents } : null,
+  });
+  return [make({ scope: null, ...text, payload: { month: closed }, dedupeKey: `MES_FECHADO:${closed}` })];
 }
 
 /** Faturamento da PJ no ano (entradas com stream) contra o teto do MEI. */

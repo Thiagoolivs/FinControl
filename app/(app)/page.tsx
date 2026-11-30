@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { BalanceComposition, BalanceHero } from "@/components/ui/balance-hero";
+import { CategoryIcon, categoryFill } from "@/components/ui/category-icon";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Icon, isIconName } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
 import { InsightList } from "@/components/ui/insight-list";
 import { Money } from "@/components/ui/money";
 import { MonthSummary } from "@/components/ui/month-summary";
@@ -93,7 +94,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
   return (
     <main className={PAGE_CLASS}>
       <PageHeader
-        title="Hoje"
+        title="Início"
         trailing={connections.length > 0 ? <RefreshButton blockedUntilLabel={refreshAt ? formatMoment(refreshAt) : null} /> : null}
       />
 
@@ -179,18 +180,27 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
                         className="flex min-h-11 flex-col gap-2 text-text-primary no-underline transition-opacity duration-200 ease-apple active:opacity-60"
                       >
                         <span className="flex items-center gap-3">
-                          <Icon name={isIconName(row.icon) ? row.icon : "dots"} size={20} className={over ? "shrink-0 text-warning" : "shrink-0 text-text-secondary"} />
-                          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-                            <span className={`text-[16px] ${row.id === "sem" ? "text-text-secondary" : "font-medium"}`}>{row.name}</span>
-                            {over ? <span className="text-[13px] text-warning">acima da média</span> : null}
+                          <CategoryIcon icon={row.icon} color={row.color} />
+                          <span className="flex min-w-0 flex-1 flex-col gap-2">
+                            <span className="flex items-baseline gap-3">
+                              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+                                <span className={`text-[16px] ${row.id === "sem" ? "text-text-secondary" : "font-medium"}`}>{row.name}</span>
+                                {over ? (
+                                  <span className="inline-flex items-center gap-1 text-[13px] text-warning">
+                                    <Icon name="alert" size={12} />
+                                    acima da média
+                                  </span>
+                                ) : null}
+                              </span>
+                              <Money cents={row.cents} hideZeroCents className="shrink-0 text-[16px]" />
+                            </span>
+                            <span aria-hidden="true" className="h-1.5 rounded-full bg-text-primary/8">
+                              <span
+                                className={`block h-full rounded-full ${categoryFill(row.color)}`}
+                                style={{ width: `${Math.max(2, shareBps(row.cents, largestArea) / 100)}%` }}
+                              />
+                            </span>
                           </span>
-                          <Money cents={row.cents} hideZeroCents className="shrink-0 text-[16px]" />
-                        </span>
-                        <span aria-hidden="true" className="ml-8 h-1.5 rounded-full bg-text-primary/8">
-                          <span
-                            className={`block h-full rounded-full ${over ? "bg-warning" : "bg-text-primary/40"}`}
-                            style={{ width: `${Math.max(2, shareBps(row.cents, largestArea) / 100)}%` }}
-                          />
                         </span>
                       </Link>
                     </li>

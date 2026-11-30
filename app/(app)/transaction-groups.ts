@@ -13,7 +13,7 @@ type Row = {
   installmentCurrent: number | null;
   installmentTotal: number | null;
   account: { name: string };
-  category: { kind: string } | null;
+  category: { kind: string; icon?: string; color?: string } | null;
 };
 
 /** Transferência entre contas próprias: par detectado ou categoria do tipo transferência. */
@@ -33,6 +33,13 @@ export function toTransactionItem(row: Row, meta: string, href?: string): Transa
     pending: row.status === "PENDING",
     installment: row.installmentTotal && row.installmentCurrent ? `${row.installmentCurrent}/${row.installmentTotal}` : undefined,
     href,
+    icon: transfer
+      ? { name: "transfer", color: "neutral" }
+      : row.category?.icon
+        ? { name: row.category.icon, color: row.category.color ?? "neutral" }
+        : row.amountCents > 0
+          ? { name: "arrow-in", color: "green" }
+          : { name: "dots", color: "neutral" },
   };
 }
 

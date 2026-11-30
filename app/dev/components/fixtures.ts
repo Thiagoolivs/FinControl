@@ -41,17 +41,17 @@ const tarifas = category("tarifas", "Tarifas bancárias", "receipt", 1_490, null
 
 const tx = (item: Omit<TransactionItemData, "href">): TransactionItemData => ({ ...item, href: "#" });
 
-const ifood = tx({ id: "t1", description: "iFood", meta: "Alimentação · Delivery", amountCents: -5_890, kind: "out", scope: "PF", pending: true });
-const ted = tx({ id: "t2", description: "TED recebida", meta: "Salário fixo", amountCents: 980_000, kind: "in", scope: "PJ" });
-const uber = tx({ id: "t3", description: "Uber", meta: "Transporte", amountCents: -2_340, kind: "out", scope: "PF" });
-const notion = tx({ id: "t4", description: "Notion", meta: "Software", amountCents: -5_200, kind: "out", scope: "PJ" });
-const spotify = tx({ id: "t5", description: "Spotify", meta: "Assinaturas · recorrente", amountCents: -2_190, kind: "out", scope: "PF" });
-const mercado = tx({ id: "t6", description: "Pão de Açúcar", meta: "Alimentação · Mercado", amountCents: -31_245, kind: "out", scope: "PF" });
-const magalu = tx({ id: "t7", description: "Magazine Luiza", meta: "Casa · parcelado no cartão", amountCents: -18_990, kind: "out", scope: "PF", installment: "3/10" });
-const daPJ = tx({ id: "t8", description: "Da conta PJ", meta: "Transferência · não é receita", amountCents: 400_000, kind: "transfer", scope: "PF" });
-const tarifa = tx({ id: "t9", description: "Tarifa do banco", meta: "Tarifas bancárias", amountCents: -1_490, kind: "out", scope: "PJ" });
-const pix = tx({ id: "t10", description: "Pix recebido", meta: "Sem fonte de renda · revisar", amountCents: 120_000, kind: "in", scope: "PJ" });
-const paraPF = tx({ id: "t11", description: "Para a conta PF", meta: "Transferência · não é gasto", amountCents: -400_000, kind: "transfer", scope: "PJ" });
+const ifood = tx({ id: "t1", icon: { name: "food", color: "orange" }, description: "iFood", meta: "Alimentação · Delivery", amountCents: -5_890, kind: "out", scope: "PF", pending: true });
+const ted = tx({ id: "t2", icon: { name: "arrow-in", color: "green" }, description: "TED recebida", meta: "Salário fixo", amountCents: 980_000, kind: "in", scope: "PJ" });
+const uber = tx({ id: "t3", icon: { name: "car", color: "aqua" }, description: "Uber", meta: "Transporte", amountCents: -2_340, kind: "out", scope: "PF" });
+const notion = tx({ id: "t4", icon: { name: "code", color: "aqua" }, description: "Notion", meta: "Software", amountCents: -5_200, kind: "out", scope: "PJ" });
+const spotify = tx({ id: "t5", icon: { name: "repeat", color: "violet" }, description: "Spotify", meta: "Assinaturas · recorrente", amountCents: -2_190, kind: "out", scope: "PF" });
+const mercado = tx({ id: "t6", icon: { name: "cart", color: "green" }, description: "Pão de Açúcar", meta: "Alimentação · Mercado", amountCents: -31_245, kind: "out", scope: "PF" });
+const magalu = tx({ id: "t7", icon: { name: "bag", color: "magenta" }, description: "Magazine Luiza", meta: "Casa · parcelado no cartão", amountCents: -18_990, kind: "out", scope: "PF", installment: "3/10" });
+const daPJ = tx({ id: "t8", icon: { name: "transfer", color: "neutral" }, description: "Da conta PJ", meta: "Transferência · não é receita", amountCents: 400_000, kind: "transfer", scope: "PF" });
+const tarifa = tx({ id: "t9", icon: { name: "receipt", color: "yellow" }, description: "Tarifa do banco", meta: "Tarifas bancárias", amountCents: -1_490, kind: "out", scope: "PJ" });
+const pix = tx({ id: "t10", icon: { name: "arrow-in", color: "green" }, description: "Pix recebido", meta: "Sem fonte de renda · revisar", amountCents: 120_000, kind: "in", scope: "PJ" });
+const paraPF = tx({ id: "t11", icon: { name: "transfer", color: "neutral" }, description: "Para a conta PF", meta: "Transferência · não é gasto", amountCents: -400_000, kind: "transfer", scope: "PJ" });
 
 export const SCOPES: Record<ScopeFilter, ScopeFixture> = {
   TUDO: {
@@ -164,10 +164,10 @@ export const PROPOSAL_ROWS = [
 ];
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Hoje", icon: "home", badge: 2, badgeLabel: "2 alertas não lidos" },
-  { href: "/transacoes", label: "Transações", icon: "list", badge: 3, badgeLabel: "3 transações para revisar" },
+  { href: "/", label: "Início", icon: "home", badge: 2, badgeLabel: "2 alertas não lidos" },
+  { href: "/transacoes", label: "Gastos", icon: "pie" },
   { href: "/metas", label: "Metas", icon: "target" },
-  { href: "/projecao", label: "Projeção", icon: "chart" },
+  { href: "/mais", label: "Mais", icon: "grid" },
 ];
 
 // "De cada R$ 100": mês que fecha com sobra e mês em que saiu mais do que entrou.

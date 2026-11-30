@@ -61,7 +61,7 @@ export async function listTransactions(userId: string, filters: TransactionFilte
         installmentCurrent: true,
         installmentTotal: true,
         account: { select: { name: true } },
-        category: { select: { name: true, kind: true, parent: { select: { name: true } } } },
+        category: { select: { name: true, kind: true, icon: true, color: true, parent: { select: { name: true } } } },
         revenueStream: { select: { name: true } },
       },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -78,6 +78,7 @@ export type CategoryBreakdownRow = {
   id: string; // "sem" = sem categoria
   name: string;
   icon: string;
+  color: string;
   kind: "ESSENCIAL" | "VARIAVEL" | null;
   cents: number;
   averageRatioBps: number | null;
@@ -104,7 +105,7 @@ export async function getMonthCategoryBreakdown(userId: string, scope: ScopeQuer
       },
       select: { date: true, amountCents: true, categoryId: true },
     }),
-    db().category.findMany({ where: { userId }, select: { id: true, parentId: true, name: true, icon: true, kind: true } }),
+    db().category.findMany({ where: { userId }, select: { id: true, parentId: true, name: true, icon: true, color: true, kind: true } }),
     db().transaction.aggregate({ where: { userId, ...scopeWhere(scope) }, _min: { date: true } }),
   ]);
   // Mês antes do começo dos dados é "sem histórico", não "gasto zero": fica fora da média.
@@ -138,6 +139,7 @@ export async function getMonthCategoryBreakdown(userId: string, scope: ScopeQuer
         id: id ?? "sem",
         name: category?.name ?? "Sem categoria",
         icon: category?.icon ?? "dots",
+        color: category?.color ?? "neutral",
         kind: category?.kind === "ESSENCIAL" || category?.kind === "VARIAVEL" ? category.kind : null,
         cents,
         averageRatioBps: averageRatioBps(

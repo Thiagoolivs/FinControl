@@ -5,7 +5,7 @@ import { type NavItem, SideNav, TabBar } from "@/components/ui/navigation";
 
 const ITEMS: NavItem[] = [
   { href: "/", label: "Início", icon: "home" },
-  { href: "/transacoes", label: "Gastos", icon: "pie" },
+  { href: "/transacoes/categorias", label: "Gastos", icon: "pie" },
   { href: "/metas", label: "Metas", icon: "target" },
   { href: "/mais", label: "Mais", icon: "grid" },
 ];
@@ -15,6 +15,8 @@ const UNDER_MORE = ["/mais", "/projecao", "/contas", "/carteira", "/alertas", "/
 
 function activeHref(pathname: string): string {
   if (UNDER_MORE.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return "/mais";
+  // Gastos abre no Resumo, mas a lista de transações e o detalhe também são dela.
+  if (pathname === "/transacoes" || pathname.startsWith("/transacoes/")) return "/transacoes/categorias";
   return ITEMS.find((item) => (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)))?.href ?? "";
 }
 

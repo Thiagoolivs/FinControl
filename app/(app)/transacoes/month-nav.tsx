@@ -22,7 +22,7 @@ export function MonthNav({ month, currentMonth, hrefFor }: { month: string; curr
   );
 }
 
-/** Extrato | Por categoria, mantendo mês e escopo. */
+/** Resumo (painéis) | Transações (lista), mantendo mês e escopo. */
 export function ViewTabs({ active, month, currentMonth, scopeParam }: { active: "extrato" | "categorias"; month: string; currentMonth: string; scopeParam: string | null }) {
   const query = (base: string) => {
     const params = new URLSearchParams();
@@ -32,8 +32,8 @@ export function ViewTabs({ active, month, currentMonth, scopeParam }: { active: 
     return search ? `${base}?${search}` : base;
   };
   const tabs = [
-    { key: "extrato", label: "Extrato", href: query("/transacoes") },
-    { key: "categorias", label: "Por categoria", href: query("/transacoes/categorias") },
+    { key: "categorias", label: "Resumo", href: query("/transacoes/categorias") },
+    { key: "extrato", label: "Transações", href: query("/transacoes") },
   ] as const;
   return (
     <nav aria-label="Visão" className="flex gap-6">

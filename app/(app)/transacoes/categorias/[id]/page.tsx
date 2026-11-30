@@ -65,7 +65,7 @@ export default async function AreaPage({ params, searchParams }: PageProps<"/tra
     <main className={PAGE_CLASS}>
       <Link href={withParams("/transacoes/categorias")} className="-ml-1 flex min-h-11 items-center gap-1 self-start text-[15px] text-accent no-underline">
         <Icon name="chevron-right" size={16} className="rotate-180" />
-        {area.parent ? area.parent.name : "Por área"}
+        {area.parent ? area.parent.name : "Resumo"}
       </Link>
       <MonthNav month={month} currentMonth={currentMonth} hrefFor={(target) => withParams(`/transacoes/categorias/${id}`, target)} />
       <ScopeFilter value={scopeValue} />

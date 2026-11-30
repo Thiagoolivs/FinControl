@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Icon } from "@/components/ui/icon";
 import { StatRow } from "@/components/ui/stat-row";
 import type { ScopeFilter } from "@/components/ui/status";
 import { TransactionList } from "@/components/ui/transaction-item";
@@ -10,7 +8,6 @@ import { summarizeFlows } from "@/lib/finance/flows";
 import { parseScopeParam } from "@/lib/queries/scope";
 import { listTransactions, TRANSACTION_KINDS, type TransactionKindFilter } from "@/lib/queries/transactions";
 import { categoryOptions, ensureDefaultCategories, getCategoryTree } from "@/lib/rules/categories";
-import { countReviewQueue } from "@/lib/rules/queue";
 import { PAGE_CLASS, PageHeader } from "../page-header";
 import { groupByDay, isTransferRow, toTransactionItem } from "../transaction-groups";
 import { TransactionFilters } from "./filters";
@@ -31,9 +28,8 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/tra
   const search = first(params.q).slice(0, 80);
   const categoryId = first(params.categoria);
 
-  const [tree, queueCount, list] = await Promise.all([
+  const [tree, list] = await Promise.all([
     getCategoryTree(user.id),
-    countReviewQueue(user.id),
     listTransactions(user.id, { month, scope, search, categoryId: categoryId || undefined, kind }),
   ]);
   const flows = summarizeFlows(
@@ -69,22 +65,6 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/tra
     <main className={PAGE_CLASS}>
       <PageHeader title="Gastos" />
       <ViewTabs active="extrato" month={month} currentMonth={currentMonth} scopeParam={first(params.escopo) || null} />
-
-      {queueCount > 0 ? (
-        <Link
-          href="/transacoes/revisar"
-          className="flex items-center gap-3 rounded-card bg-surface px-5 py-4 text-text-primary no-underline transition-opacity duration-200 ease-apple active:opacity-70"
-        >
-          <Icon name="sparkle" size={18} className="shrink-0 text-accent" />
-          <span className="flex flex-1 flex-col gap-0.5">
-            <span className="text-[15px] font-semibold">
-              {queueCount} {queueCount === 1 ? "transação para revisar" : "transações para revisar"}
-            </span>
-            <span className="text-[13px] text-text-secondary">Categorize uma vez e vire regra para as próximas.</span>
-          </span>
-          <Icon name="chevron-right" size={14} strokeWidth={2} className="shrink-0 text-text-tertiary" />
-        </Link>
-      ) : null}
 
       <MonthNav month={month} currentMonth={currentMonth} hrefFor={monthHref} />
 
